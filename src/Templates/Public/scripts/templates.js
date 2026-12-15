@@ -1625,7 +1625,9 @@ class PodeRefreshableElement extends PodeTextualElement {
         var obj = this;
 
         // refresh click
-        this.listen(this.element.find(`.pode-${this.getType()}-refresh`), 'click', function(e, target) {
+        var refreshBtn = this.element.find(`.pode-${this.getType()}-refresh`);
+        this.silence(refreshBtn, 'click');
+        this.listen(refreshBtn, 'click', function(e, target) {
             obj.tooltip(false, target);
             unfocus(target);
             obj.load();
@@ -2221,6 +2223,10 @@ class PodeIcon extends PodeContentElement {
             ele = forObj;
         }
 
+        // remove existing hover handlers before re-binding
+        obj.silence(ele, 'mouseover');
+        obj.silence(ele, 'mouseout');
+
         // do we have a hover icon?
         if (this.icons.hover) {
             // add mouseover
@@ -2232,11 +2238,6 @@ class PodeIcon extends PodeContentElement {
             obj.listen(ele, 'mouseout', function(e, target, sender) {
                 (sender.icon ?? sender).switch({ State: 'base' }, sender, null);
             });
-        }
-        else {
-            // remove mouseover/out
-            obj.silence(ele, 'mouseover');
-            obj.silence(ele, 'mouseout');
         }
     }
 
@@ -3255,6 +3256,11 @@ class PodeTable extends PodeRefreshableElement {
     }
 
     bind(data, sender, opts) {
+        if (this.element) {
+            this.silence(this.element.find('.pode-table-export, .pode-table-button'), 'click');
+            this.silence(this.element.find('input.pode-table-filter'), 'keyup');
+        }
+
         super.bind(data, sender, opts);
         var obj = this;
 
@@ -3593,8 +3599,8 @@ class PodeTable extends PodeRefreshableElement {
         // update the row's forecolour
         setElementStyle(row[0], 'color', data.Colour);
 
-        // binds sort/buttons/etc
-        this.bind(data, sender, opts);
+        // bind tooltips on updated row
+        row.find('[data-bs-toggle="tooltip"]').tooltip();
     }
 
     updateTable(data, sender, opts) {
